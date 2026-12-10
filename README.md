@@ -526,6 +526,11 @@ WARP_ENDPOINT=[2606:4700:d0::a29f:c001]:2408 warp-ai install  # 走 IPv6
 - wireproxy 以 systemd 的 `DynamicUser` 运行，没有 root 权限。
 - `/etc/warp-ai/wgcf-account.toml` 里有 WARP 私钥和 license key，不要外传。
 
+## 扩展组件
+
+- [docker-http-proxy/](docker-http-proxy/README.md)：单镜像纯 Go 多实例 WARP HTTP 代理（默认 10 端口 `40001–40010`，强制不同 IPv4 出口、同步换 IP、支持 OpenVPN 多国源地址池与批量导出）。
+- [openvpn-multi/](openvpn-multi/README.md)：多国家 OpenVPN + 源地址策略路由（`10.163.0.1xx → tunX`）一键搭建与服务器搬家脚本（支持旧机打包、新机一键还原、原始 `.ovpn` 批量导入与 CA 批量更新）。
+
 ## 致谢
 
 - [ViRb3/wgcf](https://github.com/ViRb3/wgcf)
