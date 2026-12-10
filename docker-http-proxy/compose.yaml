@@ -1,140 +1,201 @@
+x-warp-proxy: &warp-proxy
+  image: warp-http-proxy:local
+  network_mode: host
+  restart: unless-stopped
+  stop_grace_period: 10s
+  cap_drop:
+    - ALL
+  cap_add:
+    - CHOWN
+    - DAC_OVERRIDE
+    - FOWNER
+    - SETUID
+    - SETGID
+  security_opt:
+    - no-new-privileges:true
+
 services:
-  warp-1:
-    image: ghcr.io/kingcc/warproxy:latest
-    restart: unless-stopped
+  warp-proxy-1:
+    <<: *warp-proxy
+    build: .
     environment:
-      SOCKS5_PORT: '1080'
-      HTTP_PORT: ''
+      SLOT_ID: '1'
+      PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
+      PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40001'
+      ADMIN_ADDR: '127.0.0.1:41001'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_1:-${WARP_BIND_IPS:-}}
     volumes:
       - warp-config-1:/config
-    networks:
-      - internal-1
-  http-proxy-1:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      - warp-1
+      - warp-state:/state
+
+  warp-proxy-2:
+    <<: *warp-proxy
     environment:
+      SLOT_ID: '2'
       PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
       PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
-      SOCKS_ADDR: warp-1:1080
-      LISTEN_ADDR: ':8080'
-    ports:
-      - '${BIND_IP:-0.0.0.0}:40001:8080'
-    networks:
-      - internal-1
-    security_opt:
-      - no-new-privileges:true
-  warp-2:
-    image: ghcr.io/kingcc/warproxy:latest
-    restart: unless-stopped
-    environment:
-      SOCKS5_PORT: '1080'
-      HTTP_PORT: ''
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40002'
+      ADMIN_ADDR: '127.0.0.1:41002'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_2:-${WARP_BIND_IPS:-}}
     volumes:
       - warp-config-2:/config
-    networks:
-      - internal-2
-  http-proxy-2:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      - warp-2
+      - warp-state:/state
+
+  warp-proxy-3:
+    <<: *warp-proxy
     environment:
+      SLOT_ID: '3'
       PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
       PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
-      SOCKS_ADDR: warp-2:1080
-      LISTEN_ADDR: ':8080'
-    ports:
-      - '${BIND_IP:-0.0.0.0}:40002:8080'
-    networks:
-      - internal-2
-    security_opt:
-      - no-new-privileges:true
-  warp-3:
-    image: ghcr.io/kingcc/warproxy:latest
-    restart: unless-stopped
-    environment:
-      SOCKS5_PORT: '1080'
-      HTTP_PORT: ''
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40003'
+      ADMIN_ADDR: '127.0.0.1:41003'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_3:-${WARP_BIND_IPS:-}}
     volumes:
       - warp-config-3:/config
-    networks:
-      - internal-3
-  http-proxy-3:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      - warp-3
+      - warp-state:/state
+
+  warp-proxy-4:
+    <<: *warp-proxy
     environment:
+      SLOT_ID: '4'
       PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
       PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
-      SOCKS_ADDR: warp-3:1080
-      LISTEN_ADDR: ':8080'
-    ports:
-      - '${BIND_IP:-0.0.0.0}:40003:8080'
-    networks:
-      - internal-3
-    security_opt:
-      - no-new-privileges:true
-  warp-4:
-    image: ghcr.io/kingcc/warproxy:latest
-    restart: unless-stopped
-    environment:
-      SOCKS5_PORT: '1080'
-      HTTP_PORT: ''
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40004'
+      ADMIN_ADDR: '127.0.0.1:41004'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_4:-${WARP_BIND_IPS:-}}
     volumes:
       - warp-config-4:/config
-    networks:
-      - internal-4
-  http-proxy-4:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      - warp-4
+      - warp-state:/state
+
+  warp-proxy-5:
+    <<: *warp-proxy
     environment:
+      SLOT_ID: '5'
       PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
       PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
-      SOCKS_ADDR: warp-4:1080
-      LISTEN_ADDR: ':8080'
-    ports:
-      - '${BIND_IP:-0.0.0.0}:40004:8080'
-    networks:
-      - internal-4
-    security_opt:
-      - no-new-privileges:true
-  warp-5:
-    image: ghcr.io/kingcc/warproxy:latest
-    restart: unless-stopped
-    environment:
-      SOCKS5_PORT: '1080'
-      HTTP_PORT: ''
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40005'
+      ADMIN_ADDR: '127.0.0.1:41005'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_5:-${WARP_BIND_IPS:-}}
     volumes:
       - warp-config-5:/config
-    networks:
-      - internal-5
-  http-proxy-5:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      - warp-5
+      - warp-state:/state
+
+  warp-proxy-6:
+    <<: *warp-proxy
     environment:
+      SLOT_ID: '6'
       PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
       PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
-      SOCKS_ADDR: warp-5:1080
-      LISTEN_ADDR: ':8080'
-    ports:
-      - '${BIND_IP:-0.0.0.0}:40005:8080'
-    networks:
-      - internal-5
-    security_opt:
-      - no-new-privileges:true
-networks:
-  internal-1: {}
-  internal-2: {}
-  internal-3: {}
-  internal-4: {}
-  internal-5: {}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40006'
+      ADMIN_ADDR: '127.0.0.1:41006'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_6:-${WARP_BIND_IPS:-}}
+    volumes:
+      - warp-config-6:/config
+      - warp-state:/state
+
+  warp-proxy-7:
+    <<: *warp-proxy
+    environment:
+      SLOT_ID: '7'
+      PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
+      PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40007'
+      ADMIN_ADDR: '127.0.0.1:41007'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_7:-${WARP_BIND_IPS:-}}
+    volumes:
+      - warp-config-7:/config
+      - warp-state:/state
+
+  warp-proxy-8:
+    <<: *warp-proxy
+    environment:
+      SLOT_ID: '8'
+      PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
+      PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40008'
+      ADMIN_ADDR: '127.0.0.1:41008'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_8:-${WARP_BIND_IPS:-}}
+    volumes:
+      - warp-config-8:/config
+      - warp-state:/state
+
+  warp-proxy-9:
+    <<: *warp-proxy
+    environment:
+      SLOT_ID: '9'
+      PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
+      PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40009'
+      ADMIN_ADDR: '127.0.0.1:41009'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_9:-${WARP_BIND_IPS:-}}
+    volumes:
+      - warp-config-9:/config
+      - warp-state:/state
+
+  warp-proxy-10:
+    <<: *warp-proxy
+    environment:
+      SLOT_ID: '10'
+      PROXY_USER: ${PROXY_USER:?Set PROXY_USER in .env}
+      PROXY_PASS: ${PROXY_PASS:?Set PROXY_PASS in .env}
+      LISTEN_ADDR: '${BIND_IP:-0.0.0.0}:40010'
+      ADMIN_ADDR: '127.0.0.1:41010'
+      WARP_CONFIG_DIR: '/config'
+      STATE_DIR: '/state'
+      IP_MODE: ${IP_MODE:-ipv4}
+      PROBE_BATCH_SIZE: ${PROBE_BATCH_SIZE:-6}
+      WARP_ENDPOINTS: ${WARP_ENDPOINTS:-}
+      WARP_BIND_IPS: ${WARP_BIND_IPS_10:-${WARP_BIND_IPS:-}}
+    volumes:
+      - warp-config-10:/config
+      - warp-state:/state
+
 volumes:
   warp-config-1:
     name: docker-http-proxy_warp-config
@@ -142,3 +203,9 @@ volumes:
   warp-config-3: {}
   warp-config-4: {}
   warp-config-5: {}
+  warp-config-6: {}
+  warp-config-7: {}
+  warp-config-8: {}
+  warp-config-9: {}
+  warp-config-10: {}
+  warp-state: {}

@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+README.md
+compose.yaml
+install.sh
+manage.sh
+test.sh
+*_test.go

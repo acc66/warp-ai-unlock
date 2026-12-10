@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+*.ovpn
+*.tar.gz
+pass.txt
+pass.txt*
+warp-http-proxies.txt
